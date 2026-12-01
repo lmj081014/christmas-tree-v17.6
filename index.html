@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>可交互圣诞树</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    min-height:100vh;
+    background:#000;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    color:#fff;
+  }
+  .tree{position:relative;}
+  .tree-top{
+    width:0;height:0;
+    border-left:60px solid transparent;
+    border-right:60px solid transparent;
+    border-bottom:100px solid #2c8c2c;
+    margin:0 auto;
+  }
+  .tree-middle{
+    width:0;height:0;
+    border-left:80px solid transparent;
+    border-right:80px solid transparent;
+    border-bottom:120px solid #34a834;
+    margin:-20px auto 0;
+  }
+  .tree-bottom{
+    width:0;height:0;
+    border-left:100px solid transparent;
+    border-right:100px solid transparent;
+    border-bottom:140px solid #3dc23d;
+    margin:-20px auto 0;
+  }
+  .trunk{
+    width:20px;height:60px;
+    background:#8b4513;
+    margin:0 auto;
+  }
+  .star{
+    position:absolute;top:-30px;left:50%;transform:translateX(-50%);
+    font-size:32px;color:#ffd700;cursor:pointer;
+    transition:transform .3s;
+  }
+  .star:hover{transform:translateX(-50%) scale(1.2);}
+  .light{
+    position:absolute;width:12px;height:12px;border-radius:50%;
+    background:red;box-shadow:0 0 10px red;cursor:pointer;
+    transition:all .3s;
+  }
+  .light.on{background:#ff0;box-shadow:0 0 15px #ff0;}
+  .snow{
+    position:fixed;top:-10px;color:#fff;
+    pointer-events:none;animation:fall linear infinite;
+  }
+  @keyframes fall{to{top:100vh;}}
+  .tip{margin-top:20px;font-size:14px;opacity:.7;}
+</style>
+</head>
+<body>
+<div class="tree">
+  <div class="star" id="star">★</div>
+  <div class="tree-top"></div>
+  <div class="tree-middle"></div>
+  <div class="tree-bottom"></div>
+  <div class="trunk"></div>
+</div>
+<div class="tip">点击星星/彩灯切换亮灯；双击任意位置下雪</div>
+
+<script>
+const colors=['#ff4444','#44ff44','#4444ff','#ffff44','#ff44ff','#44ffff'];
+const tree=document.querySelector('.tree');
+const star=document.getElementById('star');
+let lights=[];
+
+// 生成彩灯
+function createLights(){
+  const positions=[
+    {t:-60,l:-40},{t:-20,l:30},{t:20,l:-50},
+    {t:60,l:40},{t:100,l:-30},{t:140,l:20},
+    {t:180,l:-60},{t:220,l:50}
+  ];
+  positions.forEach((p,i)=>{
+    const el=document.createElement('div');
+    el.className='light';
+    el.style.top=(100+p.t)+'px';
+    el.style.left='calc(50% + '+p.l+'px)';
+    el.dataset.color=colors[i%colors.length];
+    el.style.background=el.dataset.color;
+    el.style.boxShadow=`0 0 10px ${el.dataset.color}`;
+    el.addEventListener('click',()=>el.classList.toggle('on'));
+    tree.appendChild(el);
+    lights.push(el);
+  });
+}
+
+// 星星闪烁
+star.addEventListener('click',()=>{
+  star.style.textShadow=star.style.textShadow?'':'0 0 20px #ffd700,0 0 40px #ffd700';
+});
+
+// 双击下雪
+document.addEventListener('dblclick',(e)=>{
+  const snow=document.createElement('div');
+  snow.className='snow';
+  snow.textContent='❄';
+  snow.style.left=e.clientX+'px';
+  snow.style.animationDuration=(Math.random()*3+2)+'s';
+  document.body.appendChild(snow);
+  setTimeout(()=>snow.remove(),5000);
+});
+
+createLights();
+</script>
+</body>
+</html>
